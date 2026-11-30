@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>화정초 AI티 안내기(작전)</title>
+  <title>화정초 부스</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
     body { margin: 0; background: #eef2f7; color: #0f172a; }
@@ -222,7 +222,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <span class="topbar-title">화정초 AI티 안내기(작전)</span>
+      <span class="topbar-title">화정초 부스</span>
       <span class="maker-tag">MADE BY 연우</span>
       <span id="dbBadge" class="badge warn">서버 연결 중...</span>
     </div>
@@ -238,7 +238,7 @@
     <!-- 관람객 폰 화면 (QR 코드 제외) -->
     <section id="guestSection">
       <div class="card">
-        <h2>화정초 체험 대기번호 접수</h2>
+        <h2>화정초 부스 대기번호 접수</h2>
         <p class="sub-desc">체험할 장비와 세부 항목을 선택하고 <strong>성함(필수)</strong>과 연락처를 입력하세요.</p>
 
         <div id="formArea">
@@ -333,13 +333,13 @@
       </div>
     </section>
 
-    <div class="footer-credit">화정초 AI티 안내기(작전) · MADE BY 연우</div>
+    <div class="footer-credit">화정초 부스 · MADE BY 연우</div>
   </main>
 
   <!-- 전시용 태블릿(키오스크) 전용 화면 -->
   <div id="kioskScreen" class="kiosk-screen">
     <div class="kiosk-top">
-      <div class="kiosk-brand">화정초 AI티 안내기(작전) · 현장 접수 키오스크</div>
+      <div class="kiosk-brand">화정초 부스 · 현장 접수 키오스크</div>
       <button type="button" class="kiosk-exit-btn" onclick="openPinModal('exitKiosk')">태블릿 종료</button>
     </div>
 
@@ -410,7 +410,7 @@
       </div>
     </div>
 
-    <div class="kiosk-bottom-credit">MADE BY 연우 · 화정초 AI티 안내기(작전)</div>
+    <div class="kiosk-bottom-credit">MADE BY 연우 · 화정초 부스</div>
   </div>
 
   <!-- 호출 알림 모달 -->
@@ -451,12 +451,11 @@
       '<rect x="365" y="236" width="70" height="14" rx="7" fill="#2563eb"/>' +
       '<circle cx="285" cy="240" r="36" fill="#e2e8f0" stroke="#38bdf8" stroke-width="5"/>' +
       '<circle cx="515" cy="240" r="36" fill="#e2e8f0" stroke="#38bdf8" stroke-width="5"/>' +
-      '<text x="400" y="370" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="30" font-weight="bold">화정초 마봇(로봇) · 텔로(드론) 체험</text>' +
+      '<text x="400" y="370" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="30" font-weight="bold">화정초 부스 · 마봇(로봇) · 텔로(드론)</text>' +
       '<text x="400" y="410" text-anchor="middle" fill="#93c5fd" font-family="sans-serif" font-size="18" font-weight="bold">MADE BY 연우</text>' +
       '</svg>'
     );
 
-    // 보내주신 사진 4장 + 동영상 9개 목록 (저장소에 업로드하면 자동 재생되며, 미업로드 파일은 자동 건너뜁니다)
     const MEDIA_ITEMS = [
       { type: "image", src: "fbc9ef0a-58da-4111-8a49-ad87a0e265db-1_all_996.jpg", caption: "마봇(로봇) 창작 로봇 설계 및 조립" },
       { type: "video", src: "fbc9ef0a-58da-4111-8a49-ad87a0e265db-1_all_848.mp4", caption: "마봇(로봇) 고속 체인 회전 시연" },
@@ -466,12 +465,12 @@
       { type: "video", src: "fbc9ef0a-58da-4111-8a49-ad87a0e265db-1_all_849.mp4", caption: "화정초 마봇(로봇) 배틀 경기" },
       { type: "image", src: "fbc9ef0a-58da-4111-8a49-ad87a0e265db-1_all_956.jpg", caption: "전갈 형태로 변신한 마봇(로봇)" },
       { type: "video", src: "fbc9ef0a-58da-4111-8a49-ad87a0e265db-1_all_297.mp4", caption: "마봇(로봇) 풍차 회전 시연" },
-      { type: "video", src: "video_1.mov", caption: "레일 트랙을 주행하는 마봇(로봇)" },
-      { type: "video", src: "video_2.mp4", caption: "태블릿 코딩과 연동된 마봇(로봇) 트랙" },
-      { type: "video", src: "video_3.mov", caption: "화정초 마봇(로봇) 쇼케이스" },
+      { type: "video", src: "fbc9ef0a-58da-4111-8a49-ad87a0e265db-1_all_22.mov", caption: "레일 트랙을 주행하는 마봇(로봇)" },
+      { type: "video", src: "1000004137.mp4", caption: "태블릿 코딩과 연동된 마봇(로봇) 트랙" },
+      { type: "video", src: "fbc9ef0a-58da-4111-8a49-ad87a0e265db-1_all_34.mov", caption: "화정초 마봇(로봇) 쇼케이스" },
       { type: "video", src: "1000004141.mp4", caption: "마봇(로봇) 조립 키트 및 코딩 준비" },
       { type: "video", src: "1000004144.mp4", caption: "드론 비행 체험 준비" },
-      { type: "image", src: DEFAULT_MABOT_SVG, caption: "화정초 마봇(로봇) · 텔로(드론) 체험 부스" }
+      { type: "image", src: DEFAULT_MABOT_SVG, caption: "화정초 부스 · 마봇(로봇) & 텔로(드론) 체험" }
     ];
 
     let db = null;
@@ -496,7 +495,6 @@
       b.classList.add("warn");
     }
 
-    // 세션 및 로컬 스토리지 키 (hwajung)
     let isAdminAuth = sessionStorage.getItem("hwajung_admin_auth") === "true";
     let myTicketNo = Number(localStorage.getItem("hwajung_my_ticket") || "0");
     let stateData = { lastIssued: 0, currentCalling: 0, lastBatch: 1, tickets: {} };
@@ -538,508 +536,4 @@
     }
 
     function openPinModal(action) {
-      pinAction = action;
-      const modal = document.getElementById("pinModal");
-      const title = document.getElementById("pinModalTitle");
-      const desc = document.getElementById("pinModalDesc");
-      const input = document.getElementById("pinInput");
-
-      if (action === "admin") {
-        title.textContent = "관리자 패널 인증";
-        desc.textContent = "관리자 비밀번호를 입력하세요.";
-      } else if (action === "kiosk") {
-        title.textContent = "전시용 태블릿(키오스크) 전환";
-        desc.textContent = "전시용 태블릿 전체화면으로 전환하려면 비밀번호를 입력하세요.";
-      } else if (action === "exitKiosk") {
-        title.textContent = "전시용 태블릿 종료";
-        desc.textContent = "키오스크 모드를 종료하려면 비밀번호를 입력하세요.";
-      }
-
-      input.value = "";
-      modal.classList.add("show");
-      setTimeout(function () { input.focus(); }, 50);
-    }
-
-    function closePinModal() {
-      document.getElementById("pinModal").classList.remove("show");
-      pinAction = "";
-    }
-
-    function confirmPinModal() {
-      const val = document.getElementById("pinInput").value;
-      if (val !== ADMIN_PIN) {
-        alert("어디서 접근을 시도하노 ㅋㅋㅋ (ERR)");
-        document.getElementById("pinInput").value = "";
-        document.getElementById("pinInput").focus();
-        return;
-      }
-
-      const action = pinAction;
-      closePinModal();
-
-      if (action === "admin") {
-        isAdminAuth = true;
-        sessionStorage.setItem("hwajung_admin_auth", "true");
-        showTab("admin");
-      } else if (action === "kiosk") {
-        sessionStorage.setItem("hwajung_kiosk_auth", "true");
-        enterKioskMode();
-      } else if (action === "exitKiosk") {
-        sessionStorage.removeItem("hwajung_kiosk_auth");
-        exitKioskMode();
-      }
-    }
-
-    function openAdminTab() {
-      if (isAdminAuth) {
-        showTab("admin");
-        return;
-      }
-      openPinModal("admin");
-    }
-
-    function lockAdmin() {
-      isAdminAuth = false;
-      sessionStorage.removeItem("hwajung_admin_auth");
-      showTab("guest");
-    }
-
-    /* 전시용 태블릿(키오스크) 제어 */
-    function enterKioskMode() {
-      document.getElementById("kioskScreen").classList.add("show");
-      try {
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(function () {});
-        }
-      } catch (e) {}
-      returnToKioskIdle();
-    }
-
-    function exitKioskMode() {
-      clearTimeout(slideTimer);
-      clearInterval(kioskReturnTimer);
-      clearTimeout(kioskIdleTimeout);
-      document.getElementById("kioskScreen").classList.remove("show");
-      try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(function () {});
-        }
-      } catch (e) {}
-      showTab("guest");
-    }
-
-    function nextKioskSlide(failCount) {
-      slideIndex = (slideIndex + 1) % MEDIA_ITEMS.length;
-      renderKioskSlide(failCount || 0);
-    }
-
-    function renderKioskSlide(failCount) {
-      clearTimeout(slideTimer);
-      if (!MEDIA_ITEMS.length) return;
-      const currentFails = failCount || 0;
-      const idx = slideIndex % MEDIA_ITEMS.length;
-      const item = MEDIA_ITEMS[idx];
-      const frame = document.getElementById("kioskMediaFrame");
-      const cap = document.getElementById("kioskMediaCaption");
-
-      frame.innerHTML = "";
-      cap.textContent = item.caption || "화정초 마봇(로봇) · 텔로(드론) 체험 부스";
-
-      const badge = document.createElement("div");
-      badge.className = "slide-counter";
-      badge.textContent = (idx + 1) + " / " + MEDIA_ITEMS.length;
-      frame.appendChild(badge);
-
-      if (item.type === "video") {
-        const vid = document.createElement("video");
-        vid.src = item.src;
-        vid.autoplay = true;
-        vid.muted = true;
-        vid.playsInline = true;
-        vid.onerror = function () {
-          if (currentFails < MEDIA_ITEMS.length) {
-            nextKioskSlide(currentFails + 1);
-          }
-        };
-        vid.onended = function () {
-          nextKioskSlide(0);
-        };
-        frame.appendChild(vid);
-        vid.play().catch(function () {});
-        slideTimer = setTimeout(function () {
-          nextKioskSlide(0);
-        }, 18000);
-      } else {
-        const img = document.createElement("img");
-        img.src = item.src;
-        img.alt = item.caption || "마봇 안내 이미지";
-        img.onerror = function () {
-          if (currentFails < MEDIA_ITEMS.length) {
-            nextKioskSlide(currentFails + 1);
-          }
-        };
-        frame.appendChild(img);
-        slideTimer = setTimeout(function () {
-          nextKioskSlide(0);
-        }, 4000);
-      }
-    }
-
-    function returnToKioskIdle() {
-      clearInterval(kioskReturnTimer);
-      clearTimeout(kioskIdleTimeout);
-      kioskChosenDevice = "";
-      kioskChosenSub = "";
-      document.getElementById("kioskBtnMabot").classList.remove("active");
-      document.getElementById("kioskBtnTello").classList.remove("active");
-      document.getElementById("kioskSubBlock").style.display = "none";
-      document.getElementById("kioskInputName").value = "";
-      document.getElementById("kioskInputContact").value = "";
-
-      document.getElementById("kioskFormView").style.display = "none";
-      document.getElementById("kioskIdleView").style.display = "flex";
-      renderKioskSlide(0);
-    }
-
-    function startKioskForm() {
-      clearTimeout(slideTimer);
-      document.getElementById("kioskIdleView").style.display = "none";
-      document.getElementById("kioskFormView").style.display = "flex";
-      document.getElementById("kioskInputStep").style.display = "block";
-      document.getElementById("kioskDoneStep").style.display = "none";
-      resetKioskInactivity();
-    }
-
-    function resetKioskInactivity() {
-      clearTimeout(kioskIdleTimeout);
-      kioskIdleTimeout = setTimeout(function () {
-        if (document.getElementById("kioskInputStep").style.display !== "none") {
-          returnToKioskIdle();
-        }
-      }, 30000);
-    }
-
-    function chooseKioskDevice(device) {
-      resetKioskInactivity();
-      kioskChosenDevice = device;
-      kioskChosenSub = "";
-      document.getElementById("kioskBtnMabot").classList.toggle("active", device === "마봇(로봇)");
-      document.getElementById("kioskBtnTello").classList.toggle("active", device === "텔로(드론)");
-
-      const subBlock = document.getElementById("kioskSubBlock");
-      const subLabel = document.getElementById("kioskSubLabel");
-      const subBtnBox = document.getElementById("kioskSubBtnBox");
-      subBlock.style.display = "block";
-      subLabel.textContent = "2. " + device + " 세부 선택";
-      subBtnBox.innerHTML = "";
-
-      const items = device === "마봇(로봇)"
-        ? ["직접 만들기", "완성품 체험하기"]
-        : ["코딩", "조종"];
-
-      items.forEach(function (label) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-        btn.textContent = label;
-        btn.onclick = function () {
-          resetKioskInactivity();
-          kioskChosenSub = label;
-          Array.from(subBtnBox.children).forEach(function (b) {
-            b.classList.toggle("active", b.textContent === label);
-          });
-        };
-        subBtnBox.appendChild(btn);
-      });
-    }
-
-    function submitKioskQueue() {
-      resetKioskInactivity();
-      const nameVal = document.getElementById("kioskInputName").value.trim();
-      const cType = document.getElementById("kioskSelectContactType").value;
-      const cVal = document.getElementById("kioskInputContact").value.trim();
-
-      if (!kioskChosenDevice) {
-        alert("마봇(로봇) 또는 텔로(드론)를 선택해 주세요.");
-        return;
-      }
-      if (!kioskChosenSub) {
-        alert(kioskChosenDevice + " 세부 항목을 선택해 주세요.");
-        return;
-      }
-      if (!nameVal) {
-        alert("성함은 필수 입력 항목입니다.");
-        document.getElementById("kioskInputName").focus();
-        return;
-      }
-      if (!queueRef) {
-        alert("서버 연결 오류(실패) 상태입니다.");
-        return;
-      }
-
-      db.ref("mabotQueue/lastIssued").transaction(function (curr) {
-        return (curr || 0) + 1;
-      }, function (err, committed, snap) {
-        if (committed) {
-          const issuedNo = snap.val();
-          db.ref("mabotQueue/tickets/" + issuedNo).set({
-            number: issuedNo,
-            device: kioskChosenDevice,
-            subOption: kioskChosenSub,
-            name: nameVal,
-            contactType: cType,
-            contact: cVal || "미입력",
-            status: "waiting"
-          });
-
-          clearTimeout(kioskIdleTimeout);
-          document.getElementById("kioskInputStep").style.display = "none";
-          document.getElementById("kioskDoneStep").style.display = "block";
-          document.getElementById("kioskIssuedNum").textContent = codeNum(issuedNo);
-          document.getElementById("kioskIssuedDetail").textContent =
-            nameVal + "님 · " + kioskChosenDevice + " / " + kioskChosenSub;
-
-          let sec = 5;
-          document.getElementById("kioskCountdownText").textContent = sec + "초 후 첫 화면으로 돌아갑니다...";
-          clearInterval(kioskReturnTimer);
-          kioskReturnTimer = setInterval(function () {
-            sec -= 1;
-            if (sec <= 0) {
-              clearInterval(kioskReturnTimer);
-              returnToKioskIdle();
-            } else {
-              document.getElementById("kioskCountdownText").textContent = sec + "초 후 첫 화면으로 돌아갑니다...";
-            }
-          }, 1000);
-        }
-      });
-    }
-
-    /* 관람객 폰 접수 로직 */
-    function chooseDevice(device) {
-      chosenDevice = device;
-      chosenSub = "";
-      document.getElementById("btnMabot").classList.toggle("active", device === "마봇(로봇)");
-      document.getElementById("btnTello").classList.toggle("active", device === "텔로(드론)");
-
-      const subBlock = document.getElementById("subBlock");
-      const subLabel = document.getElementById("subLabel");
-      const subBtnBox = document.getElementById("subBtnBox");
-      subBlock.style.display = "block";
-      subLabel.textContent = "2. " + device + " 세부 선택";
-      subBtnBox.innerHTML = "";
-
-      const items = device === "마봇(로봇)"
-        ? ["직접 만들기", "완성품 체험하기"]
-        : ["코딩", "조종"];
-
-      items.forEach(function (label) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-        btn.textContent = label;
-        btn.onclick = function () {
-          chosenSub = label;
-          Array.from(subBtnBox.children).forEach(function (b) {
-            b.classList.toggle("active", b.textContent === label);
-          });
-        };
-        subBtnBox.appendChild(btn);
-      });
-    }
-
-    function codeNum(n) {
-      return n > 0 ? "A-" + String(n).padStart(2, "0") : "-";
-    }
-
-    function callingLabel(callingEnd, batch) {
-      if (!callingEnd || callingEnd <= 0) return "-";
-      if (batch === 2) {
-        const start = Math.max(1, callingEnd - 1);
-        return start === callingEnd ? codeNum(callingEnd) : codeNum(start) + " ~ " + codeNum(callingEnd);
-      }
-      return codeNum(callingEnd);
-    }
-
-    function registerQueue() {
-      const nameVal = document.getElementById("inputName").value.trim();
-      const cType = document.getElementById("selectContactType").value;
-      const cVal = document.getElementById("inputContact").value.trim();
-
-      if (!chosenDevice) {
-        alert("마봇(로봇) 또는 텔로(드론)를 선택해 주세요.");
-        return;
-      }
-      if (!chosenSub) {
-        alert(chosenDevice + " 세부 항목을 선택해 주세요.");
-        return;
-      }
-      if (!nameVal) {
-        alert("성함은 필수 입력 항목입니다.");
-        document.getElementById("inputName").focus();
-        return;
-      }
-      if (!queueRef) {
-        alert("서버 연결 오류(실패) 상태입니다.");
-        return;
-      }
-
-      db.ref("mabotQueue/lastIssued").transaction(function (curr) {
-        return (curr || 0) + 1;
-      }, function (err, committed, snap) {
-        if (committed) {
-          myTicketNo = snap.val();
-          localStorage.setItem("hwajung_my_ticket", String(myTicketNo));
-          db.ref("mabotQueue/tickets/" + myTicketNo).set({
-            number: myTicketNo,
-            device: chosenDevice,
-            subOption: chosenSub,
-            name: nameVal,
-            contactType: cType,
-            contact: cVal || "미입력",
-            status: "waiting"
-          });
-          alert("접수가 완료되었습니다!");
-          renderAll();
-        }
-      });
-    }
-
-    function callBatch(size) {
-      if (!isAdminAuth || !queueRef) return;
-      const maxNo = stateData.lastIssued || 0;
-      const currCall = stateData.currentCalling || 0;
-      if (currCall >= maxNo) {
-        alert("호출할 대기 인원이 없습니다.");
-        return;
-      }
-      const nextCall = Math.min(maxNo, currCall + size);
-      db.ref("mabotQueue/lastBatch").set(size);
-      db.ref("mabotQueue/currentCalling").set(nextCall);
-      for (let i = currCall + 1; i <= nextCall; i++) {
-        if (stateData.tickets && stateData.tickets[i]) {
-          db.ref("mabotQueue/tickets/" + i + "/status").set("called");
-        }
-      }
-    }
-
-    function resetAll() {
-      if (!isAdminAuth || !queueRef) return;
-      if (!confirm("대기열을 초기화할까요?")) return;
-      queueRef.set({ lastIssued: 0, currentCalling: 0, lastBatch: 1, tickets: {} });
-      localStorage.removeItem("hwajung_my_ticket");
-      myTicketNo = 0;
-      dismissedCalling = 0;
-      closeModal();
-    }
-
-    function openModal(text) {
-      document.getElementById("callModalText").textContent = text;
-      document.getElementById("callModal").classList.add("show");
-    }
-
-    function closeModal() {
-      dismissedCalling = stateData.currentCalling || 0;
-      document.getElementById("callModal").classList.remove("show");
-    }
-
-    function renderAll() {
-      const calling = stateData.currentCalling || 0;
-      const issued = stateData.lastIssued || 0;
-      const batch = stateData.lastBatch === 2 ? 2 : 1;
-      const tickets = stateData.tickets || {};
-
-      const callStr = callingLabel(calling, batch);
-      document.getElementById("guestNowCalling").textContent = callStr;
-      document.getElementById("adminNowCalling").textContent = callStr;
-      document.getElementById("statIssued").textContent = issued;
-
-      const nums = Object.keys(tickets).map(Number).sort(function (a, b) { return a - b; });
-      const waiting = nums.filter(function (n) { return n > calling; });
-      document.getElementById("statWaiting").textContent = waiting.length;
-
-      const listBox = document.getElementById("adminListBox");
-      if (nums.length === 0) {
-        listBox.innerHTML = '<span style="color:#64748b;">대기 중인 인원이 없습니다.</span>';
-      } else {
-        listBox.innerHTML = "";
-        const activeStart = calling > 0 ? (batch === 2 ? Math.max(1, calling - 1) : calling) : 0;
-        nums.forEach(function (n) {
-          const item = tickets[n] || {};
-          const isNow = calling > 0 && n >= activeStart && n <= calling;
-          const row = document.createElement("div");
-          row.className = "q-item" + (isNow ? " now" : "");
-
-          const left = document.createElement("span");
-          const stateTag = isNow ? " [호출 중]" : (n <= calling ? " [완료]" : " [대기]");
-          left.textContent =
-            codeNum(n) + " · [" + (item.device || "-") + " / " + (item.subOption || "-") + "] " +
-            (item.name || "-") + stateTag;
-
-          const right = document.createElement("span");
-          right.style.color = "#475569";
-          right.textContent = (item.contactType || "연락처") + ": " + (item.contact || "-");
-
-          row.appendChild(left);
-          row.appendChild(right);
-          listBox.appendChild(row);
-        });
-      }
-
-      if (myTicketNo > 0 && tickets[myTicketNo]) {
-        const me = tickets[myTicketNo];
-        document.getElementById("formArea").style.display = "none";
-        document.getElementById("myTicketArea").style.display = "block";
-        document.getElementById("myNumText").textContent = codeNum(myTicketNo);
-        document.getElementById("myChoiceText").textContent =
-          (me.device || "-") + " · " + (me.subOption || "-");
-        document.getElementById("myPersonText").textContent =
-          (me.name || "") + " (" + (me.contactType || "연락처") + ": " + (me.contact || "") + ")";
-
-        const activeStart = calling > 0 ? (batch === 2 ? Math.max(1, calling - 1) : calling) : 0;
-        const isMyTurn = calling > 0 && myTicketNo >= activeStart && myTicketNo <= calling;
-        const ahead = Math.max(0, myTicketNo - calling - 1);
-
-        if (isMyTurn) {
-          document.getElementById("myWaitText").textContent = "지금 내 차례입니다! (" + callStr + ")";
-          if (dismissedCalling !== calling && !document.getElementById("kioskScreen").classList.contains("show")) {
-            openModal(codeNum(myTicketNo) + " (" + callStr + ") 차례입니다!");
-          }
-        } else if (calling > myTicketNo) {
-          document.getElementById("myWaitText").textContent = "이미 호출이 지나간 번호입니다.";
-        } else {
-          document.getElementById("myWaitText").textContent =
-            ahead === 0 ? "바로 다음 내 차례입니다!" : "내 앞에 " + ahead + "명 대기 중";
-        }
-      } else {
-        document.getElementById("formArea").style.display = "block";
-        document.getElementById("myTicketArea").style.display = "none";
-      }
-    }
-
-    initQrs();
-    if (queueRef) {
-      queueRef.on("value", function (snap) {
-        const b = document.getElementById("dbBadge");
-        b.textContent = "서버와 통신에 성공했습니다(성공)";
-        b.classList.remove("warn");
-        stateData = snap.val() || { lastIssued: 0, currentCalling: 0, lastBatch: 1, tickets: {} };
-        renderAll();
-      }, function () {
-        const b = document.getElementById("dbBadge");
-        b.textContent = "서버 연결 오류(실패)";
-        b.classList.add("warn");
-      });
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "admin" && isAdminAuth) {
-      showTab("admin");
-    } else if (params.get("mode") === "kiosk" && sessionStorage.getItem("hwajung_kiosk_auth") === "true") {
-      enterKioskMode();
-    } else {
-      showTab("guest");
-    }
-  </script>
-</body>
-</html>
+      pinAction = action
