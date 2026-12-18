@@ -81,4 +81,443 @@
       color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; margin-bottom: 12px;
     }
     .btn-reset {
-      padding: 9px 13px; border-radius: 10px; border: 1px s
+      padding: 9px 13px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #fff; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .queue-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .q-item {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap; font-size: 14px;
+    }
+    .q-item.now { background: #fef9c3; border-color: #eab308; font-weight: 800; }
+
+    .ticket-box {
+      text-align: center; padding: 20px; border-radius: 16px;
+      background: #eff6ff; border: 2px solid #93c5fd; margin-top: 14px;
+    }
+    .done-pill {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: #16a34a; color: #fff; font-size: 13px; font-weight: 800; margin-bottom: 8px;
+    }
+
+    .footer-credit {
+      text-align: center; padding: 14px; font-size: 12px; font-weight: 800; color: #64748b;
+    }
+
+    .alert-banner {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15, 23, 42, 0.92); color: #fff;
+      align-items: center; justify-content: center; padding: 20px; text-align: center;
+    }
+    .alert-banner.show { display: flex; }
+    .alert-card {
+      background: #fef08a; color: #0f172a; border-radius: 24px;
+      padding: 28px 24px; max-width: 440px; width: 100%;
+    }
+    .alert-card h1 { margin: 0 0 10px; font-size: 28px; }
+    .alert-card p { margin: 0 0 18px; font-size: 18px; font-weight: 800; }
+    .confirm-btn {
+      padding: 14px 26px; border: none; border-radius: 12px;
+      background: #0f172a; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer;
+    }
+
+    .pin-modal {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(15, 23, 42, 0.82);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-modal.show { display: flex; }
+    .pin-card {
+      background: #fff; border-radius: 20px; padding: 24px; max-width: 380px; width: 100%;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); text-align: center;
+    }
+    .pin-card h3 { margin: 0 0 8px; font-size: 19px; }
+    .pin-card p { margin: 0 0 14px; font-size: 13px; color: #475569; }
+    .pin-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">화정초 부스</span>
+      <span class="maker-tag">MADE BY 연우</span>
+      <span id="dbBadge" class="badge warn">서버 연결 중...</span>
+    </div>
+    <div class="nav-btns">
+      <button id="tabGuest" class="nav-btn active" onclick="showTab('guest')">관람객 접수</button>
+      <button id="tabAdmin" class="nav-btn" onclick="openAdminTab()">관리자 패널</button>
+      <button id="btnLock" class="nav-btn lock" style="display:none;" onclick="lockAdmin()">관리자 잠금</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 관람객 접수 화면 -->
+    <section id="guestSection">
+      <div class="card">
+        <h2>화정초 부스 대기번호 접수</h2>
+        <p class="sub-desc"><strong>성함(필수)</strong>과 연락처를 입력하고 대기번호를 받으세요.</p>
+
+        <div id="formArea">
+          <div class="form-block">
+            <label class="form-label" for="inputName">성함 (필수)</label>
+            <input id="inputName" type="text" placeholder="성함을 꼭 입력하세요" />
+          </div>
+
+          <div class="form-block">
+            <label class="form-label" for="selectContactType">연락 수단</label>
+            <select id="selectContactType">
+              <option value="전화번호">전화번호</option>
+              <option value="이메일">이메일</option>
+              <option value="카톡 ID">카톡 ID</option>
+            </select>
+          </div>
+
+          <div class="form-block">
+            <label class="form-label" for="inputContact">연락처</label>
+            <input id="inputContact" type="text" placeholder="예: 010-1234-5678 / name@email.com / kakaoid" />
+          </div>
+
+          <button type="button" class="primary-btn" onclick="registerQueue()">대기번호 받기</button>
+        </div>
+
+        <div id="myTicketArea" class="ticket-box" style="display:none;">
+          <div class="done-pill">접수가 완료되었습니다!</div>
+          <div style="font-size:14px; color:#334155;">내 대기번호</div>
+          <div id="myNumText" class="big-status">-</div>
+          <div id="myPersonText" style="font-size:14px; color:#334155; margin-bottom:10px;">-</div>
+          <div id="myWaitText" style="font-size:18px; font-weight:900; color:#1d4ed8; margin-bottom:8px;">-</div>
+          <div style="font-size:13px; color:#475569;">현재 호출 번호: <strong id="guestNowCalling">-</strong></div>
+        </div>
+
+        <div class="kakao-banner">
+          <strong>카카오톡 오픈채팅 (필참) · 호출 및 안내 공지</strong>
+          <a class="kakao-btn" href="https://open.kakao.com/o/gZ0NITYi" target="_blank" rel="noopener noreferrer">오픈채팅방 필참 입장</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 관리자 패널 화면 -->
+    <section id="adminSection" style="display:none;">
+      <div class="admin-grid">
+        <div class="card">
+          <h3>관리자 QR 모음</h3>
+          <p class="sub-desc">부스 비치 및 안내용 QR 두 개입니다.</p>
+          <div class="qr-pair">
+            <div class="qr-card">
+              <div class="qr-label">대기 접수 QR</div>
+              <img id="adminImgRegisterQr" alt="관리자 대기 접수 QR" />
+              <div class="qr-hint">관람객 접수용</div>
+            </div>
+            <div class="qr-card">
+              <div class="qr-label">카카오톡 오픈채팅 (필참) QR</div>
+              <img id="adminImgKakaoQr" alt="관리자 카톡 오픈채팅 QR" />
+              <div class="qr-hint">open.kakao.com/o/gZ0NITYi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin:0;">관리자 호출 패널</h3>
+            <button type="button" class="btn-reset" onclick="resetAll()">대기열 초기화</button>
+          </div>
+          <div id="adminNowCalling" class="big-status">-</div>
+          <div class="stats-line">
+            총 발급: <strong id="statIssued">0</strong>명 · 현재 대기: <strong id="statWaiting">0</strong>명
+          </div>
+          <button type="button" class="btn-call" onclick="callNextOne()">다음 1명 호출</button>
+          <h4 style="margin:16px 0 6px;">대기 및 호출 명단</h4>
+          <div id="adminListBox" class="queue-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-credit">화정초 부스 · MADE BY 연우</div>
+  </main>
+
+  <!-- 호출 알림 모달 -->
+  <div id="callModal" class="alert-banner">
+    <div class="alert-card">
+      <h1>화정초 부스로 오세요!</h1>
+      <p id="callModalText">대기번호가 호출되었습니다.</p>
+      <button type="button" class="confirm-btn" onclick="closeModal()">확인했어요</button>
+    </div>
+  </div>
+
+  <!-- 비밀번호 입력 모달 -->
+  <div id="pinModal" class="pin-modal">
+    <div class="pin-card">
+      <h3>관리자 패널 인증</h3>
+      <p>관리자 비밀번호를 입력하세요.</p>
+      <input id="pinInput" type="password" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') confirmPinModal()" />
+      <div class="pin-btns">
+        <button type="button" class="btn-reset" onclick="closePinModal()">취소</button>
+        <button type="button" class="primary-btn" style="padding:11px;" onclick="confirmPinModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const ADMIN_PIN = "12340000@!";
+    const KAKAO_URL = "https://open.kakao.com/o/gZ0NITYi";
+
+    let db = null;
+    let queueRef = null;
+
+    try {
+      firebase.initializeApp({
+        apiKey: "AIzaSyAoQzHoC8cGpQfRhG_dXnQCYsAfURiv6E8",
+        authDomain: "mabot-tello-connection-s-8ec99.firebaseapp.com",
+        databaseURL: "https://mabot-tello-connection-s-8ec99-default-rtdb.firebaseio.com",
+        projectId: "mabot-tello-connection-s-8ec99",
+        storageBucket: "mabot-tello-connection-s-8ec99.firebasestorage.app",
+        messagingSenderId: "636749570378",
+        appId: "1:636749570378:web:a9b28dc60b58746cf5e1b3",
+        measurementId: "G-PPMESFDFWC"
+      });
+      db = firebase.database();
+      queueRef = db.ref("mabotQueue");
+    } catch (err) {
+      const b = document.getElementById("dbBadge");
+      b.textContent = "서버 초기화 오류(실패)";
+      b.classList.add("warn");
+    }
+
+    let isAdminAuth = sessionStorage.getItem("hwajung_admin_auth") === "true";
+    let myTicketNo = Number(localStorage.getItem("hwajung_my_ticket") || "0");
+    let stateData = { lastIssued: 0, currentCalling: 0, tickets: {} };
+    let dismissedCalling = 0;
+    let isSubmitting = false;
+
+    function buildQrImageSrc(targetUrl) {
+      return "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(targetUrl);
+    }
+
+    function initQrs() {
+      const registerUrl = window.location.origin + window.location.pathname + "?mode=guest";
+      document.getElementById("adminImgRegisterQr").src = buildQrImageSrc(registerUrl);
+      document.getElementById("adminImgKakaoQr").src = buildQrImageSrc(KAKAO_URL);
+    }
+
+    function showTab(mode) {
+      const isGuest = mode === "guest";
+      document.getElementById("guestSection").style.display = isGuest ? "block" : "none";
+      document.getElementById("adminSection").style.display = isGuest ? "none" : "block";
+      document.getElementById("tabGuest").classList.toggle("active", isGuest);
+      document.getElementById("tabAdmin").classList.toggle("active", !isGuest);
+      document.getElementById("btnLock").style.display = isAdminAuth ? "inline-block" : "none";
+      renderAll();
+    }
+
+    function openPinModal() {
+      const modal = document.getElementById("pinModal");
+      const input = document.getElementById("pinInput");
+      input.value = "";
+      modal.classList.add("show");
+      setTimeout(function () { input.focus(); }, 50);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("show");
+    }
+
+    function confirmPinModal() {
+      const val = document.getElementById("pinInput").value;
+      if (val !== ADMIN_PIN) {
+        alert("어디서 접근을 시도하노 ㅋㅋㅋ (ERR)");
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinInput").focus();
+        return;
+      }
+      closePinModal();
+      isAdminAuth = true;
+      sessionStorage.setItem("hwajung_admin_auth", "true");
+      showTab("admin");
+    }
+
+    function openAdminTab() {
+      if (isAdminAuth) {
+        showTab("admin");
+        return;
+      }
+      openPinModal();
+    }
+
+    function lockAdmin() {
+      isAdminAuth = false;
+      sessionStorage.removeItem("hwajung_admin_auth");
+      showTab("guest");
+    }
+
+    function codeNum(n) {
+      return n > 0 ? "A-" + String(n).padStart(2, "0") : "-";
+    }
+
+    function registerQueue() {
+      if (isSubmitting) return;
+      const nameVal = document.getElementById("inputName").value.trim();
+      const cType = document.getElementById("selectContactType").value;
+      const cVal = document.getElementById("inputContact").value.trim();
+
+      if (!nameVal) {
+        alert("성함은 필수 입력 항목입니다.");
+        document.getElementById("inputName").focus();
+        return;
+      }
+      if (!queueRef) {
+        alert("서버 연결 오류(실패) 상태입니다.");
+        return;
+      }
+
+      isSubmitting = true;
+      db.ref("mabotQueue/lastIssued").transaction(function (curr) {
+        return (curr || 0) + 1;
+      }, function (err, committed, snap) {
+        isSubmitting = false;
+        if (err) {
+          alert("서버 연결 오류(실패) 상태입니다.");
+          return;
+        }
+        if (committed) {
+          myTicketNo = snap.val();
+          localStorage.setItem("hwajung_my_ticket", String(myTicketNo));
+          db.ref("mabotQueue/tickets/" + myTicketNo).set({
+            number: myTicketNo,
+            name: nameVal,
+            contactType: cType,
+            contact: cVal || "미입력",
+            status: "waiting"
+          });
+          alert("접수가 완료되었습니다!");
+          renderAll();
+        }
+      });
+    }
+
+    function callNextOne() {
+      if (!isAdminAuth || !queueRef) return;
+      const maxNo = stateData.lastIssued || 0;
+      const currCall = stateData.currentCalling || 0;
+      if (currCall >= maxNo) {
+        alert("호출할 대기 인원이 없습니다.");
+        return;
+      }
+      const nextCall = currCall + 1;
+      db.ref("mabotQueue/currentCalling").set(nextCall);
+      if (stateData.tickets && stateData.tickets[nextCall]) {
+        db.ref("mabotQueue/tickets/" + nextCall + "/status").set("called");
+      }
+    }
+
+    function resetAll() {
+      if (!isAdminAuth || !queueRef) return;
+      if (!confirm("대기열을 초기화할까요?")) return;
+      queueRef.set({ lastIssued: 0, currentCalling: 0, tickets: {} });
+      localStorage.removeItem("hwajung_my_ticket");
+      myTicketNo = 0;
+      dismissedCalling = 0;
+      closeModal();
+    }
+
+    function openModal(text) {
+      document.getElementById("callModalText").textContent = text;
+      document.getElementById("callModal").classList.add("show");
+    }
+
+    function closeModal() {
+      dismissedCalling = stateData.currentCalling || 0;
+      document.getElementById("callModal").classList.remove("show");
+    }
+
+    function renderAll() {
+      const calling = stateData.currentCalling || 0;
+      const issued = stateData.lastIssued || 0;
+      const tickets = stateData.tickets || {};
+
+      const callStr = codeNum(calling);
+      document.getElementById("guestNowCalling").textContent = callStr;
+      document.getElementById("adminNowCalling").textContent = callStr;
+      document.getElementById("statIssued").textContent = issued;
+
+      const nums = Object.keys(tickets).map(Number).sort(function (a, b) { return a - b; });
+      const waiting = nums.filter(function (n) { return n > calling; });
+      document.getElementById("statWaiting").textContent = waiting.length;
+
+      const listBox = document.getElementById("adminListBox");
+      if (nums.length === 0) {
+        listBox.innerHTML = '<span style="color:#64748b;">대기 중인 인원이 없습니다.</span>';
+      } else {
+        listBox.innerHTML = "";
+        nums.forEach(function (n) {
+          const item = tickets[n] || {};
+          const isNow = calling > 0 && n === calling;
+          const row = document.createElement("div");
+          row.className = "q-item" + (isNow ? " now" : "");
+
+          const left = document.createElement("span");
+          const stateTag = isNow ? " [호출 중]" : (n < calling ? " [완료]" : " [대기]");
+          left.textContent = codeNum(n) + " · " + (item.name || "-") + stateTag;
+
+          const right = document.createElement("span");
+          right.style.color = "#475569";
+          right.textContent = (item.contactType || "연락처") + ": " + (item.contact || "-");
+
+          row.appendChild(left);
+          row.appendChild(right);
+          listBox.appendChild(row);
+        });
+      }
+
+      if (myTicketNo > 0 && tickets[myTicketNo]) {
+        const me = tickets[myTicketNo];
+        document.getElementById("formArea").style.display = "none";
+        document.getElementById("myTicketArea").style.display = "block";
+        document.getElementById("myNumText").textContent = codeNum(myTicketNo);
+        document.getElementById("myPersonText").textContent =
+          (me.name || "") + " (" + (me.contactType || "연락처") + ": " + (me.contact || "") + ")";
+
+        const ahead = Math.max(0, myTicketNo - calling - 1);
+        if (calling > 0 && myTicketNo === calling) {
+          document.getElementById("myWaitText").textContent = "지금 내 차례입니다! (" + callStr + ")";
+          if (dismissedCalling !== calling) {
+            openModal(codeNum(myTicketNo) + " 차례입니다!");
+          }
+        } else if (calling > myTicketNo) {
+          document.getElementById("myWaitText").textContent = "이미 호출이 지나간 번호입니다.";
+        } else {
+          document.getElementById("myWaitText").textContent =
+            ahead === 0 ? "바로 다음 내 차례입니다!" : "내 앞에 " + ahead + "명 대기 중";
+        }
+      } else {
+        document.getElementById("formArea").style.display = "block";
+        document.getElementById("myTicketArea").style.display = "none";
+      }
+    }
+
+    initQrs();
+    if (queueRef) {
+      queueRef.on("value", function (snap) {
+        const b = document.getElementById("dbBadge");
+        b.textContent = "서버와 통신에 성공했습니다(성공)";
+        b.classList.remove("warn");
+        stateData = snap.val() || { lastIssued: 0, currentCalling: 0, tickets: {} };
+        renderAll();
+      }, function () {
+        const b = document.getElementById("dbBadge");
+        b.textContent = "서버 연결 오류(실패)";
+        b.classList.add("warn");
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "admin" && isAdminAuth) {
+      showTab("admin");
+    } else {
+      showTab("guest");
+    }
+  </script>
+</body>
+</html>
