@@ -46,9 +46,16 @@
       border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px;
       background: #f8fafc; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
     }
-    .qr-card img { width: 170px; height: 170px; border-radius: 12px; background: #fff; padding: 8px; border: 1px solid #cbd5e1; }
+    .qr-card img {
+      width: 170px; height: 170px; border-radius: 12px; background: #fff;
+      padding: 8px; border: 1px solid #cbd5e1;
+    }
+    .qr-fallback {
+      display: none; font-size: 12px; color: #991b1b; background: #fee2e2;
+      padding: 10px; border-radius: 10px; word-break: break-all;
+    }
     .qr-label { font-size: 15px; font-weight: 800; color: #0f172a; }
-    .qr-hint { font-size: 12px; color: #64748b; }
+    .qr-hint { font-size: 12px; color: #64748b; word-break: break-all; }
 
     .kakao-banner {
       margin-top: 16px; padding: 14px 16px; border-radius: 14px;
@@ -71,6 +78,7 @@
       width: 100%; padding: 15px; border: none; border-radius: 14px;
       background: #2563eb; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer;
     }
+    .primary-btn:disabled { background: #94a3b8; cursor: not-allowed; }
 
     .admin-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
     @media (max-width: 820px) { .admin-grid { grid-template-columns: 1fr; } }
@@ -112,8 +120,15 @@
     }
     .alert-banner.show { display: flex; }
     .alert-card {
-      background: #fef08a; color: #0f172a; border-radius: 24px;
+      background: #fde047; color: #0f172a; border-radius: 24px;
       padding: 28px 24px; max-width: 440px; width: 100%;
+    }
+    .alert-banner.show .alert-card {
+      animation: flashCall 0.7s infinite alternate;
+    }
+    @keyframes flashCall {
+      0% { background: #fde047; }
+      100% { background: #4ade80; }
     }
     .alert-card h1 { margin: 0 0 10px; font-size: 28px; }
     .alert-card p { margin: 0 0 18px; font-size: 18px; font-weight: 800; }
@@ -152,7 +167,7 @@
   </header>
 
   <main class="wrap">
-    <!-- 관람객 접수 화면 -->
+    <!-- 관람객 접수 화면 (QR 없음) -->
     <section id="guestSection">
       <div class="card">
         <h2>화정초 부스 대기번호 접수</h2>
@@ -175,10 +190,10 @@
 
           <div class="form-block">
             <label class="form-label" for="inputContact">연락처</label>
-            <input id="inputContact" type="text" placeholder="예: 010-1234-5678 / name@email.com / kakaoid" />
+            <input id="inputContact" type="text" placeholder="예: 010-1234-5678 / name@email.com / kakaoid" onkeydown="if(event.key==='Enter') registerQueue()" />
           </div>
 
-          <button type="button" class="primary-btn" onclick="registerQueue()">대기번호 받기</button>
+          <button type="button" id="btnRegister" class="primary-btn" onclick="registerQueue()">대기번호 받기</button>
         </div>
 
         <div id="myTicketArea" class="ticket-box" style="display:none;">
@@ -187,7 +202,11 @@
           <div id="myNumText" class="big-status">-</div>
           <div id="myPersonText" style="font-size:14px; color:#334155; margin-bottom:10px;">-</div>
           <div id="myWaitText" style="font-size:18px; font-weight:900; color:#1d4ed8; margin-bottom:8px;">-</div>
-          <div style="font-size:13px; color:#475569;">현재 호출 번호: <strong id="guestNowCalling">-</strong></div>
+          <div style="font-size:13px; color:#475569; margin-bottom:12px;">
+            현재 호출 번호: <strong id="guestNowCalling">-</strong><br />
+            차례가 되면 알림이 울립니다. 창을 열어 두세요.
+          </div>
+          <button type="button" class="btn-reset" onclick="clearLocalTicket()">새로 접수하기</button>
         </div>
 
         <div class="kakao-banner">
@@ -207,11 +226,13 @@
             <div class="qr-card">
               <div class="qr-label">대기 접수 QR</div>
               <img id="adminImgRegisterQr" alt="관리자 대기 접수 QR" />
-              <div class="qr-hint">관람객 접수용</div>
+              <div id="adminRegisterQrFallback" class="qr-fallback">QR 이미지를 불러오지 못했습니다. 아래 주소를 사용하세요.</div>
+              <div id="adminRegisterUrl" class="qr-hint">관람객 접수용</div>
             </div>
             <div class="qr-card">
               <div class="qr-label">카카오톡 오픈채팅 (필참) QR</div>
               <img id="adminImgKakaoQr" alt="관리자 카톡 오픈채팅 QR" />
+              <div id="adminKakaoQrFallback" class="qr-fallback">QR 이미지를 불러오지 못했습니다. 링크: https://open.kakao.com/o/gZ0NITYi</div>
               <div class="qr-hint">open.kakao.com/o/gZ0NITYi</div>
             </div>
           </div>
@@ -263,11 +284,16 @@
   <script>
     const ADMIN_PIN = "12340000@!";
     const KAKAO_URL = "https://open.kakao.com/o/gZ0NITYi";
+    const FALLBACK_BASE_URL = "https://sonandy150819-prog.github.io/mabot-tello-QR/";
 
     let db = null;
     let queueRef = null;
+    let stateLoaded = false;
 
     try {
+      if (typeof firebase === "undefined") {
+        throw new Error("Firebase SDK load failed");
+      }
       firebase.initializeApp({
         apiKey: "AIzaSyAoQzHoC8cGpQfRhG_dXnQCYsAfURiv6E8",
         authDomain: "mabot-tello-connection-s-8ec99.firebaseapp.com",
@@ -288,18 +314,110 @@
 
     let isAdminAuth = sessionStorage.getItem("hwajung_admin_auth") === "true";
     let myTicketNo = Number(localStorage.getItem("hwajung_my_ticket") || "0");
-    let stateData = { lastIssued: 0, currentCalling: 0, tickets: {} };
+    let myRoundId = localStorage.getItem("hwajung_my_round") || "";
+    let stateData = { lastIssued: 0, currentCalling: 0, roundId: "", tickets: {} };
     let dismissedCalling = 0;
     let isSubmitting = false;
+    let isAlertShowing = false;
+    let soundTimer = null;
+    let audioCtx = null;
+
+    function getRegisterUrl() {
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        return window.location.origin + window.location.pathname + "?mode=guest";
+      }
+      return FALLBACK_BASE_URL + "?mode=guest";
+    }
 
     function buildQrImageSrc(targetUrl) {
       return "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(targetUrl);
     }
 
+    function attachQrImage(imgId, fallbackId, url) {
+      const img = document.getElementById(imgId);
+      const fb = document.getElementById(fallbackId);
+      img.onerror = function () {
+        img.style.display = "none";
+        fb.style.display = "block";
+      };
+      img.onload = function () {
+        img.style.display = "block";
+        fb.style.display = "none";
+      };
+      img.src = buildQrImageSrc(url);
+    }
+
     function initQrs() {
-      const registerUrl = window.location.origin + window.location.pathname + "?mode=guest";
-      document.getElementById("adminImgRegisterQr").src = buildQrImageSrc(registerUrl);
-      document.getElementById("adminImgKakaoQr").src = buildQrImageSrc(KAKAO_URL);
+      const registerUrl = getRegisterUrl();
+      document.getElementById("adminRegisterUrl").textContent = registerUrl;
+      attachQrImage("adminImgRegisterQr", "adminRegisterQrFallback", registerUrl);
+      attachQrImage("adminImgKakaoQr", "adminKakaoQrFallback", KAKAO_URL);
+    }
+
+    function unlockAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    function playBeep() {
+      try {
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function stopAlertSound() {
+      if (soundTimer) {
+        clearInterval(soundTimer);
+        soundTimer = null;
+      }
+      isAlertShowing = false;
+    }
+
+    function triggerCallAlert(ticketNo) {
+      if (isAlertShowing) return;
+      isAlertShowing = true;
+      document.getElementById("callModalText").textContent = codeNum(ticketNo) + " 차례입니다!";
+      document.getElementById("callModal").classList.add("show");
+      playBeep();
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+      soundTimer = setInterval(function () {
+        playBeep();
+        if (navigator.vibrate) navigator.vibrate([300, 200, 300]);
+      }, 1500);
+    }
+
+    function closeModal() {
+      dismissedCalling = Number(stateData.currentCalling || 0);
+      stopAlertSound();
+      document.getElementById("callModal").classList.remove("show");
+    }
+
+    function getValidTicketNumbers(ticketsObj) {
+      if (!ticketsObj || typeof ticketsObj !== "object") return [];
+      return Object.keys(ticketsObj)
+        .map(Number)
+        .filter(function (n) {
+          return Number.isInteger(n) && n > 0 && ticketsObj[n] && typeof ticketsObj[n] === "object";
+        })
+        .sort(function (a, b) { return a - b; });
     }
 
     function showTab(mode) {
@@ -356,6 +474,13 @@
       return n > 0 ? "A-" + String(n).padStart(2, "0") : "-";
     }
 
+    function setRegisterBusy(busy) {
+      isSubmitting = busy;
+      const btn = document.getElementById("btnRegister");
+      btn.disabled = busy;
+      btn.textContent = busy ? "접수 처리 중..." : "대기번호 받기";
+    }
+
     function registerQueue() {
       if (isSubmitting) return;
       const nameVal = document.getElementById("inputName").value.trim();
@@ -368,83 +493,137 @@
         return;
       }
       if (!queueRef) {
-        alert("서버 연결 오류(실패) 상태입니다.");
+        alert("서버 초기화 오류(실패)");
+        return;
+      }
+      if (!stateLoaded) {
+        alert("서버 연결 중입니다. 잠시 후 다시 눌러 주세요.");
         return;
       }
 
-      isSubmitting = true;
-      db.ref("mabotQueue/lastIssued").transaction(function (curr) {
-        return (curr || 0) + 1;
-      }, function (err, committed, snap) {
-        isSubmitting = false;
-        if (err) {
-          alert("서버 연결 오류(실패) 상태입니다.");
-          return;
-        }
-        if (committed) {
-          myTicketNo = snap.val();
-          localStorage.setItem("hwajung_my_ticket", String(myTicketNo));
-          db.ref("mabotQueue/tickets/" + myTicketNo).set({
-            number: myTicketNo,
+      unlockAudio();
+      setRegisterBusy(true);
+
+      const roundToSave = String(stateData.roundId || "");
+
+      try {
+        db.ref("mabotQueue/lastIssued").transaction(function (curr) {
+          return (curr || 0) + 1;
+        }, function (err, committed, snap) {
+          if (err || !committed) {
+            setRegisterBusy(false);
+            alert("서버 연결 오류(실패)");
+            return;
+          }
+
+          const issuedNo = Number(snap.val());
+          const ticketData = {
+            number: issuedNo,
             name: nameVal,
             contactType: cType,
             contact: cVal || "미입력",
+            roundId: roundToSave,
             status: "waiting"
+          };
+
+          db.ref("mabotQueue/tickets/" + issuedNo).set(ticketData, function (writeErr) {
+            setRegisterBusy(false);
+            if (writeErr) {
+              alert("서버 연결 오류(실패)");
+              return;
+            }
+            myTicketNo = issuedNo;
+            myRoundId = roundToSave;
+            dismissedCalling = 0;
+            localStorage.setItem("hwajung_my_ticket", String(myTicketNo));
+            localStorage.setItem("hwajung_my_round", myRoundId);
+            document.getElementById("inputName").value = "";
+            document.getElementById("inputContact").value = "";
+            renderAll();
+            alert("접수가 완료되었습니다!");
           });
-          alert("접수가 완료되었습니다!");
-          renderAll();
-        }
-      });
+        });
+      } catch (e) {
+        setRegisterBusy(false);
+        alert("서버 연결 오류(실패)");
+      }
+    }
+
+    function clearLocalTicket() {
+      if (!confirm("현재 대기번호 화면을 닫고 새로 접수할까요?")) return;
+      stopAlertSound();
+      document.getElementById("callModal").classList.remove("show");
+      myTicketNo = 0;
+      dismissedCalling = 0;
+      localStorage.removeItem("hwajung_my_ticket");
+      renderAll();
     }
 
     function callNextOne() {
       if (!isAdminAuth || !queueRef) return;
-      const maxNo = stateData.lastIssued || 0;
-      const currCall = stateData.currentCalling || 0;
-      if (currCall >= maxNo) {
+      const tickets = stateData.tickets || {};
+      const validNums = getValidTicketNumbers(tickets);
+      const currCall = Number(stateData.currentCalling || 0);
+      const nextValid = validNums.find(function (n) { return n > currCall; });
+
+      if (!nextValid) {
         alert("호출할 대기 인원이 없습니다.");
         return;
       }
-      const nextCall = currCall + 1;
-      db.ref("mabotQueue/currentCalling").set(nextCall);
-      if (stateData.tickets && stateData.tickets[nextCall]) {
-        db.ref("mabotQueue/tickets/" + nextCall + "/status").set("called");
-      }
+
+      db.ref("mabotQueue/currentCalling").set(nextValid, function (err) {
+        if (err) {
+          alert("서버 연결 오류(실패)");
+          return;
+        }
+        db.ref("mabotQueue/tickets/" + nextValid + "/status").set("called");
+      });
     }
 
     function resetAll() {
       if (!isAdminAuth || !queueRef) return;
       if (!confirm("대기열을 초기화할까요?")) return;
-      queueRef.set({ lastIssued: 0, currentCalling: 0, tickets: {} });
-      localStorage.removeItem("hwajung_my_ticket");
-      myTicketNo = 0;
-      dismissedCalling = 0;
-      closeModal();
-    }
-
-    function openModal(text) {
-      document.getElementById("callModalText").textContent = text;
-      document.getElementById("callModal").classList.add("show");
-    }
-
-    function closeModal() {
-      dismissedCalling = stateData.currentCalling || 0;
-      document.getElementById("callModal").classList.remove("show");
+      const newRound = String(Date.now());
+      queueRef.set({ lastIssued: 0, currentCalling: 0, roundId: newRound }, function (err) {
+        if (err) {
+          alert("서버 초기화 오류(실패)");
+          return;
+        }
+        localStorage.removeItem("hwajung_my_ticket");
+        localStorage.setItem("hwajung_my_round", newRound);
+        myTicketNo = 0;
+        myRoundId = newRound;
+        dismissedCalling = 0;
+        stopAlertSound();
+        document.getElementById("callModal").classList.remove("show");
+      });
     }
 
     function renderAll() {
-      const calling = stateData.currentCalling || 0;
-      const issued = stateData.lastIssued || 0;
+      const calling = Number(stateData.currentCalling || 0);
+      const issued = Number(stateData.lastIssued || 0);
+      const serverRound = String(stateData.roundId || "");
       const tickets = stateData.tickets || {};
+      const nums = getValidTicketNumbers(tickets);
+
+      // 대기열이 초기화된 경우 예전 대기번호 자동 해제
+      if (myTicketNo > 0 && myRoundId !== serverRound) {
+        myTicketNo = 0;
+        myRoundId = serverRound;
+        dismissedCalling = 0;
+        stopAlertSound();
+        document.getElementById("callModal").classList.remove("show");
+        localStorage.removeItem("hwajung_my_ticket");
+        localStorage.setItem("hwajung_my_round", serverRound);
+      }
 
       const callStr = codeNum(calling);
       document.getElementById("guestNowCalling").textContent = callStr;
       document.getElementById("adminNowCalling").textContent = callStr;
-      document.getElementById("statIssued").textContent = issued;
+      document.getElementById("statIssued").textContent = String(issued);
 
-      const nums = Object.keys(tickets).map(Number).sort(function (a, b) { return a - b; });
       const waiting = nums.filter(function (n) { return n > calling; });
-      document.getElementById("statWaiting").textContent = waiting.length;
+      document.getElementById("statWaiting").textContent = String(waiting.length);
 
       const listBox = document.getElementById("adminListBox");
       if (nums.length === 0) {
@@ -452,7 +631,7 @@
       } else {
         listBox.innerHTML = "";
         nums.forEach(function (n) {
-          const item = tickets[n] || {};
+          const item = tickets[n];
           const isNow = calling > 0 && n === calling;
           const row = document.createElement("div");
           row.className = "q-item" + (isNow ? " now" : "");
@@ -479,19 +658,25 @@
         document.getElementById("myPersonText").textContent =
           (me.name || "") + " (" + (me.contactType || "연락처") + ": " + (me.contact || "") + ")";
 
-        const ahead = Math.max(0, myTicketNo - calling - 1);
+        const ahead = nums.filter(function (n) { return n > calling && n < myTicketNo; }).length;
         if (calling > 0 && myTicketNo === calling) {
           document.getElementById("myWaitText").textContent = "지금 내 차례입니다! (" + callStr + ")";
           if (dismissedCalling !== calling) {
-            openModal(codeNum(myTicketNo) + " 차례입니다!");
+            triggerCallAlert(myTicketNo);
           }
         } else if (calling > myTicketNo) {
+          stopAlertSound();
+          document.getElementById("callModal").classList.remove("show");
           document.getElementById("myWaitText").textContent = "이미 호출이 지나간 번호입니다.";
         } else {
+          stopAlertSound();
+          document.getElementById("callModal").classList.remove("show");
           document.getElementById("myWaitText").textContent =
             ahead === 0 ? "바로 다음 내 차례입니다!" : "내 앞에 " + ahead + "명 대기 중";
         }
       } else {
+        stopAlertSound();
+        document.getElementById("callModal").classList.remove("show");
         document.getElementById("formArea").style.display = "block";
         document.getElementById("myTicketArea").style.display = "none";
       }
@@ -500,10 +685,11 @@
     initQrs();
     if (queueRef) {
       queueRef.on("value", function (snap) {
+        stateLoaded = true;
         const b = document.getElementById("dbBadge");
         b.textContent = "서버와 통신에 성공했습니다(성공)";
         b.classList.remove("warn");
-        stateData = snap.val() || { lastIssued: 0, currentCalling: 0, tickets: {} };
+        stateData = snap.val() || { lastIssued: 0, currentCalling: 0, roundId: "", tickets: {} };
         renderAll();
       }, function () {
         const b = document.getElementById("dbBadge");
